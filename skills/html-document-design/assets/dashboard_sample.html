@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>처방 개발 현황 대시보드 (샘플)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap');
+
+/* ========== 1. 문서 토큰 (html-document-design 그대로) ========== */
+:root {
+  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F7F9FC;
+  --ink: #333333; --ink-soft: #5A6472; --head: #001C58;
+  --line: #E6EAF0; --accent: #1F5795; --accent-soft: #F7FBFF;
+  --amber: #B07C00; --amber-soft: #FFF4D6;
+  --th-bg: #001C58; --th-ink: #FFFFFF;
+  --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: "Nanum Gothic Coding", "D2Coding", monospace;
+
+  /* ========== 2. 대시보드 토큰 (차트 전용) ========== */
+  /* 범주 색: 1번 AMORE Blue 고정, 순서 고정 — 색약 검증 통과 순서 */
+  --s1: #1F5795; --s2: #E07A3C; --s3: #1E9E8A; --s4: #C79A1E;
+  --grid: #E6EAF0;  --axis: #C9D0DA;  --muted: #8A93A0;
+  --spark: #A9B2BE;
+  /* 상태 색: 범주 색과 섞어 쓰지 않음. 항상 아이콘 + 글자와 함께 */
+  --good: #0CA30C; --warn: #FAB219; --bad: #D03B3B;
+  --good-ink: #006300; --bad-ink: #C02E2E;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161618; --surface: #1E1E21; --surface-2: #252529;
+    --ink: #E8E8EA; --ink-soft: #A6A6AD; --head: #F0F0F2;
+    --line: #34343A; --accent: #82AEDE; --accent-soft: #212831;
+    --amber: #D9B15C; --amber-soft: #2E2817;
+    --th-bg: #26262B; --th-ink: #E8E8EA;
+    --s1: #3F7FC4; --s2: #D9733A; --s3: #1A9682; --s4: #B08816;
+    --grid: #2C2C31; --axis: #3E3E45; --muted: #8A8A93; --spark: #5C5C66;
+    --good-ink: #2DBA2D; --bad-ink: #E66767;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161618; --surface: #1E1E21; --surface-2: #252529;
+  --ink: #E8E8EA; --ink-soft: #A6A6AD; --head: #F0F0F2;
+  --line: #34343A; --accent: #82AEDE; --accent-soft: #212831;
+  --amber: #D9B15C; --amber-soft: #2E2817;
+  --th-bg: #26262B; --th-ink: #E8E8EA;
+  --s1: #3F7FC4; --s2: #D9733A; --s3: #1A9682; --s4: #B08816;
+  --grid: #2C2C31; --axis: #3E3E45; --muted: #8A8A93; --spark: #5C5C66;
+  --good-ink: #2DBA2D; --bad-ink: #E66767;
+}
+
+/* ========== 3. 기본 ========== */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1200px; margin: 0 auto; padding: 40px 24px 72px; }
+h1, h2 { word-break: keep-all; overflow-wrap: break-word; color: var(--head); }
+h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; margin: 0 0 6px; }
+.lede { color: var(--ink-soft); margin: 0; font-size: 15px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--accent); margin: 0;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 상단 바 + 테마 토글 */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+#theme-toggle {
+  flex: none; display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+  color: var(--ink-soft); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 5px 12px; cursor: pointer; line-height: 1.6;
+  transition: border-color .15s ease, color .15s ease;
+}
+#theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+#theme-toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+/* 필터 줄: 차트 위 한 줄 */
+.filters { display: flex; align-items: center; gap: 12px; margin: 28px 0 16px; flex-wrap: wrap; }
+.filters .lbl { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); letter-spacing: 0.06em; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.seg button {
+  font: inherit; font-size: 13px; color: var(--ink-soft); background: transparent;
+  border: 0; padding: 6px 14px; cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.filters .asof { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+/* ========== 4. 카드와 격자 ========== */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
+@media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.card-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--head); margin: 0; }
+.card-sub { font-size: 13px; color: var(--ink-soft); margin: 2px 0 0; }
+
+/* 숫자 카드 */
+.kpi .label { font-size: 13px; color: var(--ink-soft); margin: 0; }
+.kpi .value { font-size: 30px; font-weight: 600; color: var(--head); letter-spacing: -0.01em; line-height: 1.25; margin: 6px 0 2px; }
+.kpi .value small { font-size: 15px; font-weight: 500; color: var(--ink-soft); margin-left: 3px; }
+.kpi .delta { font-family: var(--font-mono); font-size: 12px; margin: 0; color: var(--ink-soft); }
+.kpi .delta b { font-weight: 700; }
+.kpi .delta .up-good, .kpi .delta .down-good { color: var(--good-ink); }
+.kpi .delta .up-bad, .kpi .delta .down-bad { color: var(--bad-ink); }
+.kpi svg { display: block; width: 100%; height: 36px; margin-top: 10px; }
+
+/* 범례 */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--ink-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+
+/* ========== 5. 차트 공통 ========== */
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { font-family: var(--font-sans); }
+.c-grid { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.c-base { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.c-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.c-lbl { fill: var(--ink-soft); font-size: 12.5px; }
+.c-val { fill: var(--ink); font-size: 12.5px; font-weight: 600; }
+.c-cross { stroke: var(--axis); stroke-width: 1; }
+.ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dot { stroke: var(--surface); stroke-width: 2; }
+.s1 { stroke: var(--s1); } .f1 { fill: var(--s1); } .b1 { background: var(--s1); }
+.s2 { stroke: var(--s2); } .f2 { fill: var(--s2); } .b2 { background: var(--s2); }
+.s3 { stroke: var(--s3); } .f3 { fill: var(--s3); } .b3 { background: var(--s3); }
+.bar { fill: var(--s1); transition: opacity .12s; }
+.bars:hover .bar { opacity: .45; } .bars .bar:hover { opacity: 1; }
+.spark-ln { fill: none; stroke: var(--spark); stroke-width: 1.5; stroke-linejoin: round; }
+.spark-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+
+/* 툴팁 */
+.tip {
+  position: absolute; pointer-events: none; z-index: 5; opacity: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 8px 12px; font-size: 12.5px; color: var(--ink); white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0,0,0,.08); transition: opacity .1s;
+}
+.tip.on { opacity: 1; }
+.tip .t { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-soft); margin-bottom: 4px; }
+.tip .r { display: flex; align-items: center; gap: 8px; }
+.tip .r i { width: 8px; height: 8px; border-radius: 50%; }
+.tip .r b { margin-left: auto; padding-left: 14px; font-variant-numeric: tabular-nums; }
+
+/* 표로 보기 */
+details.tv { margin-top: 10px; }
+details.tv summary { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); cursor: pointer; }
+
+/* ========== 6. 표 (html-document-design 규칙) ========== */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.tbl-wrap.table-compact { width: fit-content; max-width: 100%; margin-top: 10px; }
+table { border-collapse: collapse; font-size: 13.5px; background: var(--surface); width: 100%; }
+th {
+  text-align: left; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; font-weight: 500;
+  color: var(--th-ink); background: var(--th-bg); padding: 9px 14px; white-space: nowrap;
+}
+td { padding: 9px 14px; border-top: 1px solid var(--line); white-space: nowrap; word-break: keep-all; }
+th + th, td + td { border-left: 1px solid var(--line); }
+th.numeric, td.numeric { text-align: right; font-variant-numeric: tabular-nums; }
+td.numeric, td.code { font-family: var(--font-mono); letter-spacing: normal; }
+
+/* 상태 표시: 아이콘 + 글자, 색만으로 의미를 전달하지 않음 */
+.st { display: inline-flex; align-items: center; gap: 6px; }
+.st svg { width: 14px; height: 14px; flex: none; }
+.st.good svg { color: var(--good); } .st.warn svg { color: var(--warn); }
+.st.bad svg { color: var(--bad); }  .st.prog svg { color: var(--accent); }
+.st small { color: var(--ink-soft); font-size: 12px; }
+
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); }
+
+@media print { #theme-toggle { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <p class="eyebrow">Formulation R&amp;D · Dashboard sample</p>
+    <button id="theme-toggle" type="button" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="theme-label">시스템</span></button>
+  </div>
+  <h1>처방 개발 현황</h1>
+  <p class="lede">디자인 규칙을 확인하기 위한 샘플입니다. 숫자는 모두 가상의 값입니다.</p>
+
+  <div class="filters" role="group" aria-label="기간 선택">
+    <span class="lbl">기간</span>
+    <div class="seg">
+      <button type="button" data-range="6" aria-pressed="false">최근 6개월</button>
+      <button type="button" data-range="12" aria-pressed="true">최근 12개월</button>
+    </div>
+    <span class="asof">기준일 2026-11-24</span>
+  </div>
+
+  <!-- 숫자 카드 줄 -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- 차트 줄 -->
+  <div class="row">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">제품군별 안정성 시험 통과율</h2>
+          <p class="card-sub">월별 통과 건수 ÷ 시험 건수 (%)</p>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="chart" id="line"></div>
+      <details class="tv"><summary>표로 보기</summary><div class="tbl-wrap table-compact" id="line-table"></div></details>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">단계별 진행 중 처방</h2>
+          <p class="card-sub">현재 시점 처방 수 (건)</p>
+        </div>
+      </div>
+      <div class="chart" id="bars"></div>
+    </div>
+  </div>
+
+  <!-- 표 -->
+  <div class="card" style="margin-top:12px">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">주요 처방 진행 목록</h2>
+        <p class="card-sub">이번 주 안정성 판정이 나온 처방</p>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>처방 코드</th><th>제품군</th><th>단계</th><th class="numeric">pH</th><th class="numeric">점도 (cP)</th><th>안정성 판정</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>sample · html-document-design 토큰 + 대시보드 확장 규칙 v0.1</footer>
+</div>
+
+<script>
+/* ---------- 테마 토글 (html-document-design 그대로) ---------- */
+(function () {
+  var KEY = 'ap-doc-theme', ORDER = ['system', 'light', 'dark'];
+  var LABEL = { system: '시스템', light: '라이트', dark: '다크' };
+  var root = document.documentElement, btn = document.getElementById('theme-toggle'), label = document.getElementById('theme-label');
+  function read() { try { var v = localStorage.getItem(KEY); return ORDER.indexOf(v) > -1 ? v : 'system'; } catch (e) { return 'system'; } }
+  function apply(mode) {
+    if (mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    label.textContent = LABEL[mode]; btn.setAttribute('aria-label', '테마 — 현재 ' + LABEL[mode] + '. 눌러서 전환');
+  }
+  var current = read(); apply(current);
+  btn.addEventListener('click', function () {
+    current = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]; apply(current);
+    try { localStorage.setItem(KEY, current); } catch (e) {}
+  });
+})();
+
+/* ---------- 데이터 (가상) ---------- */
+var MONTHS = ['25.12','26.01','26.02','26.03','26.04','26.05','26.06','26.07','26.08','26.09','26.10','26.11'];
+var SERIES = [
+  { name: '스킨케어',  cls: 1, v: [82,84,83,85,86,85,87,88,87,88,88,89] },
+  { name: '메이크업',  cls: 2, v: [76,75,78,77,79,80,79,81,82,81,82,83] },
+  { name: '헤어·바디', cls: 3, v: [88,87,89,88,90,89,91,90,92,92,93,94] }
+];
+var KPIS = [
+  { label: '진행 중 처방', value: 142, unit: '건', delta: '+8건', dir: 'up', good: true,  note: '전월 대비', spark: [118,121,125,124,129,131,130,134,133,136,134,142] },
+  { label: '안정성 통과율', value: 87.4, unit: '%', delta: '+2.1%p', dir: 'up', good: true, note: '전월 대비', spark: [81.8,82.1,83.0,83.2,84.6,84.4,85.5,86.0,86.7,86.9,85.3,87.4] },
+  { label: '평균 개발 기간', value: 11.2, unit: '주', delta: '−0.8주', dir: 'down', good: true, note: '전월 대비', spark: [13.4,13.1,13.0,12.8,12.6,12.5,12.3,12.2,12.1,12.0,12.0,11.2] },
+  { label: '원료 이슈', value: 6, unit: '건', delta: '+2건', dir: 'up', good: false, note: '전월 대비', spark: [3,5,4,2,4,3,5,4,3,2,4,6] }
+];
+var STAGES = [ ['컨셉', 38], ['처방 설계', 46], ['안정성 시험', 31], ['효능 평가', 17], ['이관 준비', 10] ];
+var ROWS = [
+  ['F-26-0412','스킨케어','안정성 시험',5.62,12400,'good','통과',''],
+  ['F-26-0418','메이크업','안정성 시험',6.10,38200,'warn','주의','45℃ 분리 경향'],
+  ['F-26-0431','헤어·바디','효능 평가',5.48,4850,'good','통과',''],
+  ['F-26-0436','스킨케어','처방 설계',5.95,9720,'prog','진행 중',''],
+  ['F-26-0440','메이크업','안정성 시험',6.32,41500,'bad','실패','광 조건 변색'],
+  ['F-26-0447','스킨케어','이관 준비',5.70,15300,'good','통과','']
+];
+
+var NS = 'http://www.w3.org/2000/svg';
+var range = 12;
+function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function fmt(n) { return n.toLocaleString('ko-KR'); }
+
+/* ---------- 숫자 카드 ---------- */
+function renderKpis() {
+  var box = document.getElementById('kpis'); box.innerHTML = '';
+  KPIS.forEach(function (k) {
+    var cls = (k.dir === 'up' ? 'up' : 'down') + '-' + (k.good ? 'good' : 'bad');
+    var arrow = k.dir === 'up' ? '▲' : '▼';
+    var d = document.createElement('div'); d.className = 'card kpi';
+    d.innerHTML = '<p class="label">' + k.label + '</p>' +
+      '<p class="value">' + fmt(k.value) + '<small>' + k.unit + '</small></p>' +
+      '<p class="delta"><b class="' + cls + '">' + arrow + ' ' + k.delta + '</b> ' + k.note + '</p>';
+    box.appendChild(d);
+    k._card = d;
+  });
+  // 카드를 모두 배치한 뒤에 폭을 재서 추세선을 그림
+  KPIS.forEach(function (k) {
+    var d = k._card;
+    // 추세선: 흐린 회색, 현재 값 점만 강조색
+    var data = k.spark.slice(-range);
+    var svg = el('svg', { 'aria-hidden': 'true' }, d);
+    var W = svg.getBoundingClientRect().width || 200, H = 36, pad = 6;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var mn = Math.min.apply(null, data), mx = Math.max.apply(null, data);
+    var pts = data.map(function (v, i) { return [pad + i / (data.length - 1) * (W - 2 * pad), H - pad - (v - mn) / ((mx - mn) || 1) * (H - 2 * pad)]; });
+    el('path', { d: 'M' + pts.map(function (p) { return p.join(','); }).join('L'), class: 'spark-ln' }, svg);
+    var last = pts[pts.length - 1];
+    el('circle', { cx: last[0], cy: last[1], r: 4, class: 'spark-dot' }, svg);
+  });
+}
+
+/* ---------- 선 차트 ---------- */
+function renderLine() {
+  var host = document.getElementById('line'); host.innerHTML = '';
+  var W = host.clientWidth, H = 280, m = { l: 34, r: 92, t: 12, b: 28 };
+  var iw = W - m.l - m.r, ih = H - m.t - m.b, lo = 70, hi = 100;
+  var months = MONTHS.slice(-range);
+  var x = function (i) { return m.l + i / (months.length - 1) * iw; };
+  var y = function (v) { return m.t + (hi - v) / (hi - lo) * ih; };
+  var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, height: H, role: 'img', 'aria-label': '제품군별 안정성 통과율 선 차트' }, host);
+
+  [70, 80, 90, 100].forEach(function (t) {
+    el('line', { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), class: t === lo ? 'c-base' : 'c-grid' }, svg);
+    el('text', { x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', class: 'c-tick' }, svg).textContent = t;
+  });
+  var step = range === 12 ? 2 : 1;
+  months.forEach(function (mo, i) {
+    if (i % step && i !== months.length - 1) return;
+    el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', class: 'c-tick' }, svg).textContent = mo;
+  });
+  var cross = el('line', { y1: m.t, y2: m.t + ih, class: 'c-cross', opacity: 0 }, svg);
+
+  var hoverDots = [];
+  SERIES.forEach(function (s) {
+    var v = s.v.slice(-range);
+    el('path', { d: 'M' + v.map(function (d, i) { return x(i) + ',' + y(d); }).join('L'), class: 'ln s' + s.cls }, svg);
+    var n = v.length - 1;
+    el('circle', { cx: x(n), cy: y(v[n]), r: 4, class: 'dot f' + s.cls }, svg);
+    // 끝 라벨: 글자는 잉크 색, 정체성은 옆의 점·범례가 담당
+    var t = el('text', { x: x(n) + 10, y: y(v[n]) + 4, class: 'c-lbl' }, svg);
+    t.textContent = s.name + ' ';
+    var b = el('tspan', { class: 'c-val' }, t); b.textContent = v[n];
+    hoverDots.push(el('circle', { r: 4, class: 'dot f' + s.cls, opacity: 0 }, svg));
+  });
+
+  var tip = document.createElement('div'); tip.className = 'tip'; host.appendChild(tip);
+  var hit = el('rect', { x: m.l, y: m.t, width: iw, height: ih, fill: 'transparent' }, svg);
+  function move(evt) {
+    var r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) * (W / r.width);
+    var i = Math.max(0, Math.min(months.length - 1, Math.round((px - m.l) / iw * (months.length - 1))));
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', 1);
+    var rows = SERIES.map(function (s, k) {
+      var val = s.v.slice(-range)[i];
+      hoverDots[k].setAttribute('cx', x(i)); hoverDots[k].setAttribute('cy', y(val)); hoverDots[k].setAttribute('opacity', 1);
+      return { s: s, val: val };
+    }).sort(function (a, b) { return b.val - a.val; });
+    tip.innerHTML = '<div class="t">' + months[i] + '</div>' + rows.map(function (o) {
+      return '<div class="r"><i class="b' + o.s.cls + '"></i>' + o.s.name + '<b>' + o.val + '%</b></div>'; }).join('');
+    tip.classList.add('on');
+    var left = x(i) / W * r.width + 14;
+    if (left + tip.offsetWidth > r.width) left = x(i) / W * r.width - tip.offsetWidth - 14;
+    tip.style.left = left + 'px'; tip.style.top = '8px';
+  }
+  hit.addEventListener('mousemove', move);
+  hit.addEventListener('mouseleave', function () {
+    tip.classList.remove('on'); cross.setAttribute('opacity', 0);
+    hoverDots.forEach(function (d) { d.setAttribute('opacity', 0); });
+  });
+
+  // 범례 + 표로 보기
+  document.getElementById('legend').innerHTML = SERIES.map(function (s) { return '<span><i class="b' + s.cls + '"></i>' + s.name + '</span>'; }).join('');
+  var th = '<tr><th>월</th>' + SERIES.map(function (s) { return '<th class="numeric">' + s.name + '</th>'; }).join('') + '</tr>';
+  var tb = months.map(function (mo, i) {
+    return '<tr><td class="code">' + mo + '</td>' + SERIES.map(function (s) { return '<td class="numeric">' + s.v.slice(-range)[i].toFixed(1) + '</td>'; }).join('') + '</tr>';
+  }).join('');
+  document.getElementById('line-table').innerHTML = '<table><thead>' + th + '</thead><tbody>' + tb + '</tbody></table>';
+}
+
+/* ---------- 가로 막대 ---------- */
+function renderBars() {
+  var host = document.getElementById('bars'); host.innerHTML = '';
+  var W = host.clientWidth, band = 46, bh = 20, m = { l: 78, r: 40, t: 6 };
+  var H = m.t + band * STAGES.length + 4, iw = W - m.l - m.r;
+  var max = 50, total = STAGES.reduce(function (a, s) { return a + s[1]; }, 0);
+  var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, height: H, role: 'img', 'aria-label': '단계별 처방 수 막대 차트' }, host);
+  var g = el('g', { class: 'bars' }, svg);
+  var tip = document.createElement('div'); tip.className = 'tip'; host.appendChild(tip);
+  el('line', { x1: m.l, x2: m.l, y1: m.t, y2: H - 4, class: 'c-base' }, svg);
+
+  STAGES.forEach(function (s, i) {
+    var cy = m.t + i * band + band / 2, w = s[1] / max * iw, y0 = cy - bh / 2, r = 4;
+    el('text', { x: m.l - 10, y: cy + 4, 'text-anchor': 'end', class: 'c-lbl' }, svg).textContent = s[0];
+    // 기준선 쪽은 각지게, 끝쪽만 4px 둥글게
+    var d = 'M' + m.l + ',' + y0 + 'H' + (m.l + w - r) + 'Q' + (m.l + w) + ',' + y0 + ' ' + (m.l + w) + ',' + (y0 + r) +
+            'V' + (y0 + bh - r) + 'Q' + (m.l + w) + ',' + (y0 + bh) + ' ' + (m.l + w - r) + ',' + (y0 + bh) + 'H' + m.l + 'Z';
+    var bar = el('path', { d: d, class: 'bar' }, g);
+    el('text', { x: m.l + w + 8, y: cy + 4, class: 'c-val' }, svg).textContent = s[1];
+    bar.addEventListener('mousemove', function (evt) {
+      var r2 = host.getBoundingClientRect();
+      tip.innerHTML = '<div class="t">' + s[0] + '</div><div class="r">처방 수<b>' + s[1] + '건</b></div><div class="r">비중<b>' + (s[1] / total * 100).toFixed(1) + '%</b></div>';
+      tip.classList.add('on');
+      var left = evt.clientX - r2.left + 12;
+      if (left + tip.offsetWidth > r2.width) left = evt.clientX - r2.left - tip.offsetWidth - 12;
+      tip.style.left = left + 'px'; tip.style.top = (cy - 50) + 'px';
+    });
+    bar.addEventListener('mouseleave', function () { tip.classList.remove('on'); });
+  });
+}
+
+/* ---------- 표 ---------- */
+var ICON = {
+  good: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.6 8.2l2.2 2.2 4.6-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  warn: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l7 12.5H1z" fill="currentColor"/><path d="M8 6v3.6" stroke="#0b0b0b" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.7" r=".9" fill="#0b0b0b"/></svg>',
+  bad:  '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  prog: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.6" fill="currentColor"/></svg>'
+};
+function renderTable() {
+  document.getElementById('tbody').innerHTML = ROWS.map(function (r) {
+    return '<tr><td class="code">' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td>' +
+      '<td class="numeric">' + r[3].toFixed(2) + '</td><td class="numeric">' + fmt(r[4]) + '</td>' +
+      '<td><span class="st ' + r[5] + '">' + ICON[r[5]] + r[6] + (r[7] ? ' <small>' + r[7] + '</small>' : '') + '</span></td></tr>';
+  }).join('');
+}
+
+/* ---------- 필터 ---------- */
+document.querySelectorAll('.seg button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    range = +b.dataset.range;
+    document.querySelectorAll('.seg button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    renderKpis(); renderLine();
+  });
+});
+
+function renderAll() { renderKpis(); renderLine(); renderBars(); }
+renderAll(); renderTable();
+var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(renderAll, 120); });
+if (document.fonts) document.fonts.ready.then(renderAll);
+</script>
+</body>
+</html>

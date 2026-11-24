@@ -9,7 +9,7 @@
 | [grill-me](skills/grill-me/SKILL.md) | 직접 요청했을 때 계획·설계를 검증하는 인터뷰 시작 |
 | [grilling](skills/grilling/SKILL.md) | grill-me가 사용하는 인터뷰 본체. 별도 사용 준비는 필요 없음 |
 | [internal-ai-endpoint](skills/internal-ai-endpoint/SKILL.md) | 사내 AI Studio REST 연동 규격과 키 없는 환경 파일 템플릿 |
-| [html-document-design](skills/html-document-design/SKILL.md) | 개인·사내 HTML 보고서와 가이드 디자인 |
+| [html-document-design](skills/html-document-design/SKILL.md) | 개인·사내 HTML 보고서·가이드·대시보드 디자인 |
 | [amorepacific-presentation](skills/amorepacific-presentation/SKILL.md) | BY27 사내 HTML 발표자료 템플릿·로고·푸터 |
 | [slide-to-pptx](skills/slide-to-pptx/SKILL.md) | 고정 배치 HTML 슬라이드를 편집 가능한 PPTX로 변환 |
 

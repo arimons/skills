@@ -1,6 +1,6 @@
 ---
 name: html-document-design
-description: 박창현의 개인 HTML 문서 디자인 가이드. HTML 문서·보고서·기획서·가이드·아티팩트를 만들거나 수정할 때 항상 적용. 라이트 모드 기본 + 기기 추종 그레이 다크모드 + 테마 전환 버튼, HTML 문서 서체 IBM Plex Sans KR(슬라이드는 별도 스킬의 아리따 돋움), AMORE/PACIFIC Blue 토큰, 한·영 고정폭 Nanum Gothic Coding 통일 및 수치 표 정렬 규칙 포함. Use when creating or editing any HTML document, report, or artifact.
+description: 박창현의 개인 HTML 문서 디자인 가이드. HTML 문서·보고서·기획서·가이드·대시보드·아티팩트를 만들거나 수정할 때 항상 적용. 대시보드·현황판·KPI·지표 화면은 references/dashboard.md의 차트 색·숫자 카드 규칙을 함께 적용. 라이트 모드 기본 + 기기 추종 그레이 다크모드 + 테마 전환 버튼, HTML 문서 서체 IBM Plex Sans KR(슬라이드는 별도 스킬의 아리따 돋움), AMORE/PACIFIC Blue 토큰, 한·영 고정폭 Nanum Gothic Coding 통일 및 수치 표 정렬 규칙 포함. Use when creating or editing any HTML document, report, dashboard, or artifact.
 ---
 
 # HTML Document Design — 박창현 개인 가이드
@@ -19,6 +19,10 @@ description: 박창현의 개인 HTML 문서 디자인 가이드. HTML 문서·�
 5. **서체는 파일 형식으로 정한다.** HTML 문서는 IBM Plex Sans KR, 슬라이드는 아리따 돋움(`amorepacific-presentation` 스킬)이다. 공유 경로(사내 여부)로 나누지 않는다("서체" 절). 헤딩은 h1·h2가 weight 700 + letter-spacing -0.02em, h3는 600 + -0.01em, 색은 --head. 위계는 3단계 이하. (Plex는 700이 최대 굵기다. 문서에 아리따를 쓰라고 요청받은 경우에만 `data-font="arita"`가 자간을 조인다.)
 6. **이미지는 기본적으로 문서 안에 넣는다.** 이미지·아이콘은 `data:` URI(base64)로 인라인하고, 다이어그램은 이미지 대신 인라인 SVG를 우선한다. 예외: 이미지가 수십 장인 인터랙티브 보고서는 상대 링크를 쓴다("이미지가 많은 인터랙티브 보고서" 절). **폰트는 파일에 담지 않는다.** Google Fonts(Plex)를 이름으로 불러온다.
 7. **한·영 고정폭 서체는 Nanum Gothic Coding으로 통일한다.** 코드·로그·실행 ID·경로·수치·mono 라벨에는 `"Nanum Gothic Coding", "D2Coding", monospace`를 사용한다. IBM Plex Mono를 앞에 두지 않는다. Google Fonts 환경에서는 Nanum Gothic Coding(400;700)을 로드한다. 서체 비교에서 Plex Mono와 Nanum Gothic Coding을 비교한다면 Plex Mono의 한글도 Nanum으로 대체되어 같게 보인다는 점을 표시한다.
+
+## 대시보드
+
+대시보드·현황판·KPI 화면·지표 보고처럼 숫자와 차트가 주인공인 HTML을 만들 때는 이 문서의 규칙에 더해 **`references/dashboard.md`를 먼저 읽고 함께 적용한다.** 배치(1200px, 카드 격자), 숫자 카드, 차트 계열색 `--s1`-`--s4`와 상태 색, 차트 모양, 툴팁·표로 보기 규칙이 들어 있다. 완성 예시는 `assets/dashboard_sample.html`이며, 새 대시보드는 이 파일의 구조를 가져와 데이터만 바꾼다.
 
 ## 글은 어떻게 쓰나
 
