@@ -55,7 +55,7 @@ description: 박창현의 개인 HTML 문서 디자인 가이드. HTML 문서·�
 - 표: `.tbl-wrap`(overflow-x:auto) 래퍼 필수 — 페이지 가로 스크롤 금지. 헤더는 --th-bg 배경 + --th-ink + mono 스택.
 - **수치 표는 내용에 맞게 조밀하게 구성한다.** 짧은 ID·수치 위주 표는 `.tbl-wrap.table-compact`로 폭을 내용에 맞추고 불필요한 전체 폭 확장과 큰 열 간격을 피한다. 셀 패딩은 8px 14px을 기본으로 한다. 긴 설명·요약이 있는 표는 가용 폭을 활용한다.
 - **열마다 헤더와 본문의 정렬 기준을 맞춘다.** 텍스트 열은 좌측, 숫자 열은 헤더·값 모두 우측 정렬한다. 수치 열의 `th`와 `td`에 `.numeric`을 붙이고 `tabular-nums`를 사용한다. 숫자의 소수 자릿수는 같은 지표끼리 통일한다. 수치 표에는 얇은 `--line` 세로 구분선을 기본으로 두어 열 경계를 드러낸다. 코드·수치의 자간은 `normal`로 유지한다.
-- 콜아웃: `.note`(amber 좌측 3px 바, 주의·전제) / `.key`(accent 좌측 3px 바, 핵심 메시지).
+- 콜아웃: `.note`(amber 좌측 3px 바, 주의·전제) / `.key`(accent 좌측 3px 바, 핵심 메시지). **좌측 강조 바가 있는 요소는 반드시 왼쪽 모서리를 직각(`border-radius: 0 6px 6px 0`)으로 둔다. 두꺼운 `border-left`에 왼쪽 `border-radius`가 감겨 괄호처럼 휘어지는 스타일(전형적인 AI 스타일)은 절대 금지한다.** 일반 카드·배너에 장식용 `border-left` 색 바를 붙이지 않는다.
 - 순차 레일(좌측 3px accent 보더): 연차·단계 등 실제 순서가 있는 내용에만.
 - 테마 토글: eyebrow와 같은 줄(`.topbar` flex, space-between)에 놓는 pill 버튼. mono 스택 + 1px --line 보더 + radius 999px, accent 도트 하나. hover에서 보더·글자를 --accent로.
 - 섹션 간격 56~64px, margin-top으로 통일. 형제 요소는 flex/grid + gap.
