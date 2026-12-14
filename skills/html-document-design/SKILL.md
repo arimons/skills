@@ -32,7 +32,7 @@ description: 박창현의 개인 HTML 문서 디자인 가이드. HTML 문서·�
 
 ## 색 토큰
 
-라이트: --bg #FFFFFF / --surface #FFFFFF / --surface-2 #F7F9FC / --ink #333333 / --ink-soft #5A6472 / --head #001C58(PACIFIC Blue) / --line #E6EAF0 / --accent #1F5795(AMORE Blue) / --accent-soft #F7FBFF / --amber #B07C00 / --amber-soft #FFF4D6 / --th-bg #001C58 / --th-ink #FFFFFF
+라이트: --bg #FFFFFF / --surface #FFFFFF / --surface-2 #F7F9FC / --ink #333333 / --ink-soft #5A6472 / --head #001C58(PACIFIC Blue) / --line #E6EAF0 / --accent #1F5795(AMORE Blue) / --accent-soft #F7FBFF / --amber #946800 / --amber-soft #FFF4D6 / --th-bg #001C58 / --th-ink #FFFFFF
 
 다크(그레이): --bg #161618 / --surface #1E1E21 / --surface-2 #252529 / --ink #E8E8EA / --ink-soft #A6A6AD / --head #F0F0F2 / --line #34343A / --accent #82AEDE(밝힌 AMORE Blue) / --accent-soft #212831 / --amber #D9B15C / --amber-soft #2E2817 / --th-bg #26262B / --th-ink #E8E8EA
 
