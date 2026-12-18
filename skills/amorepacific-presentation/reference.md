@@ -753,6 +753,9 @@ Navigation:
     - WheelDown: next slide
     - WheelUp: previous slide
     - Debounce: 500-700ms
+  NoScroll:
+    - 넘김 키(방향키, Space, PageUp/Down, Home/End)는 keydown에서 preventDefault
+    - .deck은 overflow hidden (scale 전 1920px 폭이 가로 스크롤을 만들어 슬라이드가 밀림)
 Fullscreen: F key
 Print: P key (@media print 로 페이지 분할)
 Page Number: 하단 중앙, Gray, 2자리 (01, 02 ...)
