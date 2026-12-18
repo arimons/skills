@@ -420,6 +420,7 @@ Shadow: none 또는 매우 약하게
 Background: "#F7F9FC"
 Border Left: 8px solid AMORE Blue
 Radius: 8 px
+Rule: Border Left 두께 >= Radius (얇으면 선 안쪽이 휘어 { 모양). 빨강 등 다른 색 변형도 동일
 Font: 26px / weight 600
 Use: 슬라이드 하단 Key Takeaway
 ```
