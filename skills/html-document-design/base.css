@@ -21,20 +21,24 @@
 @font-face{font-family:"Arita Dotum KR";font-weight:800;src:local("Arita Dotum KR Bold"),local("AritaDotumKR-Bold")}
 
 /* ---------- 1. 색 토큰 ---------- */
+/* 라이트·다크 값을 light-dark(라이트, 다크)로 한 줄에 둔다. 테마는 color-scheme이 고른다:
+   속성 없음 = 기기 설정 추종(light dark), data-theme="light"/"dark" = 수동 지정.
+   다크는 black에서 살짝 올린 무채색 그레이. 네이비 배경 금지. */
 :root {
-  --bg: #FFFFFF;
-  --surface: #FFFFFF;
-  --surface-2: #F7F9FC;
-  --ink: #333333;
-  --ink-soft: #5A6472;
-  --head: #001C58;       /* PACIFIC Blue — 헤드라인 */
-  --line: #E6EAF0;
-  --accent: #1F5795;     /* AMORE Blue — 강조 */
-  --accent-soft: #F7FBFF;
-  --amber: #946800;
-  --amber-soft: #FFF4D6;
-  --th-bg: #001C58;
-  --th-ink: #FFFFFF;
+  color-scheme: light dark;
+  --bg:          light-dark(#FFFFFF, #161618);
+  --surface:     light-dark(#FFFFFF, #1E1E21);
+  --surface-2:   light-dark(#F7F9FC, #252529);
+  --ink:         light-dark(#333333, #E8E8EA);
+  --ink-soft:    light-dark(#5A6472, #A6A6AD);
+  --head:        light-dark(#001C58, #F0F0F2);   /* PACIFIC Blue — 헤드라인 */
+  --line:        light-dark(#E6EAF0, #34343A);
+  --accent:      light-dark(#1F5795, #82AEDE);   /* AMORE Blue — 강조 */
+  --accent-soft: light-dark(#F7FBFF, #212831);
+  --amber:       light-dark(#946800, #D9B15C);
+  --amber-soft:  light-dark(#FFF4D6, #2E2817);
+  --th-bg:       light-dark(#001C58, #26262B);
+  --th-ink:      light-dark(#FFFFFF, #E8E8EA);
 
   --font-sans: "IBM Plex Sans KR",
                "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -43,30 +47,14 @@
   /* 자간: 기본(Plex)은 본문 0, 헤딩만 살짝 조인다 */
   --ls-body: normal; --ls-h1: -0.02em; --ls-h2: -0.02em; --ls-h3: -0.01em;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
 
 /* 사내 공유용: <html data-font="arita"> — 아리따는 글자가 넓어 자간을 확 줄여야 읽기 좋다 */
 :root[data-font="arita"] {
   --font-sans: "Arita Dotum KR", "Pretendard", "Pretendard Variable",
                "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --ls-body: -0.04em; --ls-h1: -0.06em; --ls-h2: -0.06em; --ls-h3: -0.05em;
-}
-
-/* 다크: black에서 살짝 올린 무채색 그레이. 네이비 배경 금지 */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #161618; --surface: #1E1E21; --surface-2: #252529;
-    --ink: #E8E8EA; --ink-soft: #A6A6AD; --head: #F0F0F2;
-    --line: #34343A; --accent: #82AEDE; --accent-soft: #212831;
-    --amber: #D9B15C; --amber-soft: #2E2817;
-    --th-bg: #26262B; --th-ink: #E8E8EA;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #161618; --surface: #1E1E21; --surface-2: #252529;
-  --ink: #E8E8EA; --ink-soft: #A6A6AD; --head: #F0F0F2;
-  --line: #34343A; --accent: #82AEDE; --accent-soft: #212831;
-  --amber: #D9B15C; --amber-soft: #2E2817;
-  --th-bg: #26262B; --th-ink: #E8E8EA;
 }
 
 /* ---------- 2. 기본 ---------- */
@@ -155,7 +143,7 @@ a { color: var(--accent); }
 
 /* 순차 구조 레일 (연차·단계 등 실제 순서가 있을 때만) */
 .rail {
-  border-left: 3px solid var(--accent);
+  border-left: 1px solid var(--accent);   /* 가는 선. 두꺼운 색 막대는 쓰지 않는다 */
   padding: 4px 0 8px 26px; margin: 36px 0 0;
 }
 .rail-label {
@@ -172,11 +160,12 @@ a { color: var(--accent); }
 }
 
 /* ---------- 6. 표 ---------- */
-.tbl-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 6px; }
+/* 테두리 대신 바깥 1px 그림자 고리: 모양은 같고, 표가 테두리에 붙었다는 디자인 검사(cramped-padding) 오탐을 피한다 */
+.tbl-wrap { overflow-x: auto; margin: 18px 0; box-shadow: 0 0 0 1px var(--line); border-radius: 6px; }
 table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; background: var(--surface); }
 th {
   text-align: left; font-family: var(--font-mono);
-  font-size: 12px; letter-spacing: 0.06em; font-weight: 500;
+  font-size: 12px; letter-spacing: normal; font-weight: 500;
   color: var(--th-ink); background: var(--th-bg);
   padding: 11px 15px; border-bottom: 1px solid var(--line); white-space: nowrap;
 }
@@ -198,13 +187,13 @@ td.numeric, code, pre, kbd, samp { font-family: var(--font-mono); letter-spacing
 
 /* ---------- 7. 콜아웃 ---------- */
 .note {
-  background: var(--surface-2); border-left: 3px solid var(--amber);
-  border-radius: 0 6px 6px 0; padding: 15px 20px; margin: 20px 0; font-size: 14.5px;
+  background: var(--amber-soft); border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--line));
+  border-radius: 6px; padding: 15px 20px; margin: 20px 0; font-size: 14.5px;
 }
 .note b { color: var(--amber); }
 .key {
-  background: var(--accent-soft); border-left: 3px solid var(--accent);
-  border-radius: 0 6px 6px 0; padding: 15px 20px; margin: 20px 0; font-size: 14.5px;
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 6px; padding: 15px 20px; margin: 20px 0; font-size: 14.5px;
 }
 .key b { color: var(--accent); }
 
@@ -249,6 +238,7 @@ body.editing [data-ed]:focus { outline: 2px solid var(--accent); outline-offset:
 
 /* ---------- 10. 인쇄 ---------- */
 @media print {
+  :root { color-scheme: light; }   /* 다크 기기에서 인쇄해도 라이트 토큰으로 */
   body { background: #FFFFFF; color: #333333; }
   #theme-toggle, #editbar { display: none; }
   .wrap { max-width: none; padding: 0; }

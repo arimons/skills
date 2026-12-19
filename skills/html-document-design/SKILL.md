@@ -14,7 +14,7 @@ description: 박창현의 개인 HTML 문서 디자인 가이드. HTML 문서·�
 1. **라이트 모드 기본.** 흰 배경(#FFFFFF), 본문 #333333.
 2. **다크 모드는 기기 설정 자동 추종**하되 **무채색 그레이 톤** — 배경 #161618(검정에서 살짝 올라간 그레이), 표면 #1E1E21. **네이비·유채색 배경 금지.** 순수 #000도 금지(대비 과다). 헤드라인은 다크에서 near-white(#F0F0F2).
 3. **모든 색은 CSS 변수(토큰)로만.** 컴포넌트 규칙에 hex 직접 기입 금지. 다크 블록 안에서만 정의되는 색 금지(라이트 미정의 → 렌더 깨짐 1순위 원인). body 배경 반드시 명시.
-4. **테마는 3단 패턴**: 바닥 `:root`에 라이트 전체 팔레트 → `@media (prefers-color-scheme: dark)` 안에서 `:root:not([data-theme="light"])`로 다크 토큰 재정의 → `:root[data-theme="dark"]`로 수동 지정 대응.
+4. **테마는 `light-dark()` 한 줄 토큰.** `:root`에 `color-scheme: light dark`를 두고 색 토큰마다 `--ink: light-dark(#333333, #E8E8EA)`처럼 라이트·다크 값을 한 줄에 쓴다. 수동 지정은 `:root[data-theme="light"] { color-scheme: light }`, `:root[data-theme="dark"] { color-scheme: dark }` 두 줄뿐이다. 다크 토큰을 `@media (prefers-color-scheme: dark)`나 별도 블록에서 덮어쓰지 않는다. 그렇게 하면 디자인 검사(impeccable)가 두 테마 색을 섞어 짝지어 대비 부족을 잘못 짚는다. 인쇄 블록에는 `:root { color-scheme: light }`를 둔다. JS로 차트 색이 필요하면 `getPropertyValue("--s1")`(문자열 `light-dark(...)`가 나온다)로 읽지 말고 SVG에 `fill="var(--s1)"`처럼 CSS 변수를 그대로 쓴다.
 4b. **테마 전환 버튼을 반드시 넣는다.** 기기 설정 추종만으로는 부족하다. 문서 우측 상단에 `시스템 → 라이트 → 다크` 3단 순환 버튼을 두고, 선택은 `localStorage`에 try/catch로 보관한다. `시스템`일 때는 `data-theme` 속성을 지운다. 인쇄 시 숨긴다.
 5. **서체는 파일 형식으로 정한다.** HTML 문서는 IBM Plex Sans KR, 슬라이드는 아리따 돋움(`amorepacific-presentation` 스킬)이다. 공유 경로(사내 여부)로 나누지 않는다("서체" 절). 헤딩은 h1·h2가 weight 700 + letter-spacing -0.02em, h3는 600 + -0.01em, 색은 --head. 위계는 3단계 이하. (Plex는 700이 최대 굵기다. 문서에 아리따를 쓰라고 요청받은 경우에만 `data-font="arita"`가 자간을 조인다.)
 6. **이미지는 기본적으로 문서 안에 넣는다.** 이미지·아이콘은 `data:` URI(base64)로 인라인하고, 다이어그램은 이미지 대신 인라인 SVG를 우선한다. 예외: 이미지가 수십 장인 인터랙티브 보고서는 상대 링크를 쓴다("이미지가 많은 인터랙티브 보고서" 절). **폰트는 파일에 담지 않는다.** Google Fonts(Plex)를 이름으로 불러온다.
@@ -55,8 +55,8 @@ description: 박창현의 개인 HTML 문서 디자인 가이드. HTML 문서·�
 - 표: `.tbl-wrap`(overflow-x:auto) 래퍼 필수 — 페이지 가로 스크롤 금지. 헤더는 --th-bg 배경 + --th-ink + mono 스택.
 - **수치 표는 내용에 맞게 조밀하게 구성한다.** 짧은 ID·수치 위주 표는 `.tbl-wrap.table-compact`로 폭을 내용에 맞추고 불필요한 전체 폭 확장과 큰 열 간격을 피한다. 셀 패딩은 8px 14px을 기본으로 한다. 긴 설명·요약이 있는 표는 가용 폭을 활용한다.
 - **열마다 헤더와 본문의 정렬 기준을 맞춘다.** 텍스트 열은 좌측, 숫자 열은 헤더·값 모두 우측 정렬한다. 수치 열의 `th`와 `td`에 `.numeric`을 붙이고 `tabular-nums`를 사용한다. 숫자의 소수 자릿수는 같은 지표끼리 통일한다. 수치 표에는 얇은 `--line` 세로 구분선을 기본으로 두어 열 경계를 드러낸다. 코드·수치의 자간은 `normal`로 유지한다.
-- 콜아웃: `.note`(amber 좌측 3px 바, 주의·전제) / `.key`(accent 좌측 3px 바, 핵심 메시지). **좌측 강조 바가 있는 요소는 반드시 왼쪽 모서리를 직각(`border-radius: 0 6px 6px 0`)으로 둔다. 두꺼운 `border-left`에 왼쪽 `border-radius`가 감겨 괄호처럼 휘어지는 스타일(전형적인 AI 스타일)은 절대 금지한다.** 일반 카드·배너에 장식용 `border-left` 색 바를 붙이지 않는다.
-- 순차 레일(좌측 3px accent 보더): 연차·단계 등 실제 순서가 있는 내용에만.
+- 콜아웃: `.note`(amber, 주의·전제) / `.key`(accent, 핵심 메시지). **1px 전체 테두리(`color-mix(in srgb, <색> 35%, var(--line))`) + 옅은 바탕 + `border-radius: 6px`로 만든다.** 상자 한쪽에만 두꺼운 색 막대(`border-left: 3px` 등)를 긋지 않는다. 둥근 상자의 한쪽 막대는 전형적인 생성 UI 모양이라 디자인 검사(side-tab)에 걸린다. 일반 카드·배너에도 장식용 색 막대를 붙이지 않는다.
+- 순차 레일(좌측 1px accent 선): 연차·단계 등 실제 순서가 있는 내용에만. 두께를 올리지 않는다.
 - 테마 토글: eyebrow와 같은 줄(`.topbar` flex, space-between)에 놓는 pill 버튼. mono 스택 + 1px --line 보더 + radius 999px, accent 도트 하나. hover에서 보더·글자를 --accent로.
 - 섹션 간격 56~64px, margin-top으로 통일. 형제 요소는 flex/grid + gap.
 
@@ -95,7 +95,7 @@ description: 박창현의 개인 HTML 문서 디자인 가이드. HTML 문서·�
 </script>
 ```
 
-`시스템`에서 `data-theme`를 지우는 것이 핵심이다. 속성이 없어야 `prefers-color-scheme`가 다시 살아난다.
+`시스템`에서 `data-theme`를 지우는 것이 핵심이다. 속성이 없어야 `color-scheme: light dark`가 기기 설정을 다시 따른다.
 
 ## 직접 수정 모드 (그대로 인라인)
 
