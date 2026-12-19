@@ -195,9 +195,9 @@ Black:
   Use: 슬라이드 타이틀, 강한 레이블
 
 Gray:
-  HEX: "#7D7D7D"
-  RGB: "125, 125, 125"
-  CMYK: "C59 M50 Y47 K0"
+  HEX: "#707070"   # 화면용. 원래 #7D7D7D는 흰 바탕 대비 4.1:1이라 4.5:1 기준에 못 미쳐 2026-12-20 조정(흰 4.95:1, #F7F9FC 4.70:1)
+  RGB: "112, 112, 112"
+  CMYK: "C59 M50 Y47 K0"   # 인쇄 규격은 그대로
   Use: 보조 텍스트, 캡션, 페이지 번호, 비활성 요소
 
 White:
@@ -253,7 +253,7 @@ Minimum Contrast:
   Body text on white: 4.5:1 이상 (Dark Gray #333333 이상 어둡게)
   Large title: 3:1 이상
 Forbidden:
-  - Gray #7D7D7D 를 본문 장문에 사용
+  - Gray #707070 를 본문 장문에 사용
   - AMORE Blue 배경 위 PACIFIC Blue 텍스트
   - Light Gray 위 White 텍스트
 On Dark Block:
@@ -770,7 +770,7 @@ Footer: 모든 콘텐츠 슬라이드에 고정
   --amore-blue:    #1F5795;
   --pacific-blue:  #001C58;
   --black:         #000000;
-  --gray:          #7D7D7D;
+  --gray:          #707070;
   --white:         #FFFFFF;
   --off-white:     #F7F9FC;
   --light-gray:    #E6EAF0;
