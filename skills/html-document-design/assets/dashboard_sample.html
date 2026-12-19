@@ -9,45 +9,26 @@
 
 /* ========== 1. 문서 토큰 (html-document-design 그대로) ========== */
 :root {
-  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F7F9FC;
-  --ink: #333333; --ink-soft: #5A6472; --head: #001C58;
-  --line: #E6EAF0; --accent: #1F5795; --accent-soft: #F7FBFF;
-  --amber: #946800; --amber-soft: #FFF4D6;
-  --th-bg: #001C58; --th-ink: #FFFFFF;
+  color-scheme: light dark;
+  --bg: light-dark(#FFFFFF, #161618); --surface: light-dark(#FFFFFF, #1E1E21); --surface-2: light-dark(#F7F9FC, #252529);
+  --ink: light-dark(#333333, #E8E8EA); --ink-soft: light-dark(#5A6472, #A6A6AD); --head: light-dark(#001C58, #F0F0F2);
+  --line: light-dark(#E6EAF0, #34343A); --accent: light-dark(#1F5795, #82AEDE); --accent-soft: light-dark(#F7FBFF, #212831);
+  --amber: light-dark(#946800, #D9B15C); --amber-soft: light-dark(#FFF4D6, #2E2817);
+  --th-bg: light-dark(#001C58, #26262B); --th-ink: light-dark(#FFFFFF, #E8E8EA);
   --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: "Nanum Gothic Coding", "D2Coding", monospace;
 
   /* ========== 2. 대시보드 토큰 (차트 전용) ========== */
   /* 범주 색: 1번 AMORE Blue 고정, 순서 고정 — 색약 검증 통과 순서 */
-  --s1: #1F5795; --s2: #E07A3C; --s3: #1E9E8A; --s4: #C79A1E;
-  --grid: #E6EAF0;  --axis: #C9D0DA;  --muted: #8A93A0;
-  --spark: #A9B2BE;
+  --s1: light-dark(#1F5795, #3F7FC4); --s2: light-dark(#E07A3C, #D9733A); --s3: light-dark(#1E9E8A, #1A9682); --s4: light-dark(#C79A1E, #B08816);
+  --grid: light-dark(#E6EAF0, #2C2C31);  --axis: light-dark(#C9D0DA, #3E3E45);  --muted: light-dark(#8A93A0, #8A8A93);
+  --spark: light-dark(#A9B2BE, #5C5C66);
   /* 상태 색: 범주 색과 섞어 쓰지 않음. 항상 아이콘 + 글자와 함께 */
   --good: #0CA30C; --warn: #FAB219; --bad: #D03B3B;
-  --good-ink: #006300; --bad-ink: #C02E2E;
+  --good-ink: light-dark(#006300, #2DBA2D); --bad-ink: light-dark(#C02E2E, #E66767);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #161618; --surface: #1E1E21; --surface-2: #252529;
-    --ink: #E8E8EA; --ink-soft: #A6A6AD; --head: #F0F0F2;
-    --line: #34343A; --accent: #82AEDE; --accent-soft: #212831;
-    --amber: #D9B15C; --amber-soft: #2E2817;
-    --th-bg: #26262B; --th-ink: #E8E8EA;
-    --s1: #3F7FC4; --s2: #D9733A; --s3: #1A9682; --s4: #B08816;
-    --grid: #2C2C31; --axis: #3E3E45; --muted: #8A8A93; --spark: #5C5C66;
-    --good-ink: #2DBA2D; --bad-ink: #E66767;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #161618; --surface: #1E1E21; --surface-2: #252529;
-  --ink: #E8E8EA; --ink-soft: #A6A6AD; --head: #F0F0F2;
-  --line: #34343A; --accent: #82AEDE; --accent-soft: #212831;
-  --amber: #D9B15C; --amber-soft: #2E2817;
-  --th-bg: #26262B; --th-ink: #E8E8EA;
-  --s1: #3F7FC4; --s2: #D9733A; --s3: #1A9682; --s4: #B08816;
-  --grid: #2C2C31; --axis: #3E3E45; --muted: #8A8A93; --spark: #5C5C66;
-  --good-ink: #2DBA2D; --bad-ink: #E66767;
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
 
 /* ========== 3. 기본 ========== */
 * { box-sizing: border-box; }
@@ -153,7 +134,7 @@ details.tv { margin-top: 10px; }
 details.tv summary { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); cursor: pointer; }
 
 /* ========== 6. 표 (html-document-design 규칙) ========== */
-.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.tbl-wrap { overflow-x: auto; box-shadow: 0 0 0 1px var(--line); border-radius: 6px; }
 .tbl-wrap.table-compact { width: fit-content; max-width: 100%; margin-top: 10px; }
 table { border-collapse: collapse; font-size: 13.5px; background: var(--surface); width: 100%; }
 th {
@@ -175,7 +156,7 @@ td.numeric, td.code { font-family: var(--font-mono); letter-spacing: normal; }
 footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
   font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); }
 
-@media print { #theme-toggle { display: none; } }
+@media print { :root { color-scheme: light; } #theme-toggle { display: none; } }
 </style>
 </head>
 <body>
