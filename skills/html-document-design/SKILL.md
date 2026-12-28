@@ -43,7 +43,7 @@ description: 박창현의 개인 HTML 문서 디자인 가이드. HTML 문서·�
 - **기본**: Heading·Body 모두 "IBM Plex Sans KR"(wght 400;500;600;700), Mono는 한·영 모두 "Nanum Gothic Coding"(400;700).
 - **아리따 요청 시에만**: `<html data-font="arita">` 한 줄로 아리따 돋움 + 좁힌 자간(본문 -0.04em, 헤딩 -0.06em)으로 바뀐다. Mono 라벨은 그대로다.
 - 슬라이드 HTML은 문서형과 별개로 아리따 돋움을 기본으로 쓰며 `amorepacific-presentation` 스킬이 맡는다.
-- CDN 로드는 Google Fonts `@import`다. 아티팩트는 `<head>`에 손댈 수 없으므로 `<style>` 첫 줄 `@import`로 로드한다.
+- CDN 로드는 `<style>` 첫 줄의 Google Fonts `@import`로 한다. `base.css`에 들어 있고, `<head>`에 손댈 수 없는 아티팩트에서도 그대로 동작한다.
 - H1 clamp(28~40px)/700, H2 24px/700, H3 16.5px/600, 본문 17px(모바일 700px 이하 15px)/line-height 1.75. 큰 모니터에서 16px은 작아 보인다.
 - 본문 줄 폭은 `ch`가 아니라 **`em`으로 40em**(17px에서 680px, 한글 약 40자). `ch`는 숫자 글리프 폭 기준이라 한글 줄이 34자 안팎으로 짧아진다. 컨테이너는 max-width 780px.
 - **헤딩과 한글 표 셀에 `word-break: keep-all`** (+ `overflow-wrap: break-word`). 없으면 한글 제목이 단어 중간에서 잘린다 — 서체를 바꾼 뒤 특히 눈에 띈다. 숫자 정렬 열은 `font-variant-numeric: tabular-nums`.
@@ -143,8 +143,6 @@ python3 embed_fonts.py doc.html --mode doc             # 용량이 걸릴 때만
 
 ## 산출·검수
 
-- 단일 self-contained HTML로 전달. 서체는 HTML 문서이면 Plex(Google Fonts)이고, 아리따는 요청이 있을 때만 `data-font="arita"`로 쓴다("서체" 절). CDN 로드는 @import보다 `<link>` 우선.
+- 단일 self-contained HTML로 전달. 서체는 HTML 문서이면 Plex(Google Fonts)이고, 아리따는 요청이 있을 때만 `data-font="arita"`로 쓴다("서체" 절).
 - 파일명: `<주제>_<문서성격>.html`, 소문자+언더스코어.
 - 게시 전 체크: ① 라이트/다크 양쪽에서 모든 색이 토큰으로 해석되는가 ② 다크에 네이비·유채색 배경이 없는가 ③ mono 영역의 한·영이 Nanum Gothic Coding으로 표시되는가 ④ 표가 페이지 가로 스크롤을 만들지 않고 수치 열의 헤더·값 정렬 및 표 밀도가 적절한가 ⑤ 헤딩이 의도한 서체(기본 Plex) + --head 적용됐는가 ⑥ 테마 전환 버튼이 3단 순환하고 새로고침 후에도 선택이 유지되는가 ⑦ 한글 헤딩이 단어 중간에서 잘리지 않는가 ⑧ 직접 수정 모드: `✎ 편집` → 글자 수정 → `수정본 저장`이 되고, 저장본에 `contenteditable`·`#editbar`가 남지 않는가 ⑨ 1000px 상한 폭, 모바일(약 440px) 가로 스크롤 없음, 본문 줄이 한글 40자 안팎인가.
-
-<!-- sync-test 2026-10-19: claude.ai 마켓플레이스 반영 시점 확인용, 확인 후 제거 -->
